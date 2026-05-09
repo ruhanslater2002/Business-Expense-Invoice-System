@@ -1,0 +1,22 @@
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12" sm="6"><MudTextField @bind-Value="Client.Name" Label="Name" Required="true"/></MudItem>
+            <MudItem xs="12" sm="6"><MudTextField @bind-Value="Client.ContactName" Label="Contact name"/></MudItem>
+            <MudItem xs="12" sm="6"><MudTextField @bind-Value="Client.Email" Label="Email"/></MudItem>
+            <MudItem xs="12" sm="6"><MudTextField @bind-Value="Client.Phone" Label="Phone"/></MudItem>
+            <MudItem xs="12"><MudTextField @bind-Value="Client.AddressLine1" Label="Address line 1"/></MudItem>
+            <MudItem xs="12"><MudTextField @bind-Value="Client.AddressLine2" Label="Address line 2"/></MudItem>
+            <MudItem xs="12" sm="4"><MudTextField @bind-Value="Client.City" Label="City"/></MudItem>
+            <MudItem xs="12" sm="4"><MudTextField @bind-Value="Client.PostalCode" Label="Postal code"/></MudItem>
+            <MudItem xs="12" sm="4"><MudTextField @bind-Value="Client.Country" Label="Country"/></MudItem>
+            <MudItem xs="12" sm="6"><MudTextField @bind-Value="Client.VatNumber" Label="VAT / Tax ID"/></MudItem>
+            <MudItem xs="12"><MudTextField @bind-Value="Client.Notes" Label="Notes" Lines="3"/></MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync"
+                   Disabled="@(string.IsNullOrWhiteSpace(Client.Name))">Save</MudButton>
+    </DialogActions>
+</MudDialog>

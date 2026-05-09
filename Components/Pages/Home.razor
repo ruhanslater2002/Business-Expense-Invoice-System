@@ -1,0 +1,116 @@
+@page "/"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Dashboard</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary"/>
+}
+else if (_company is null)
+{
+    <MudPaper Class="pa-6 mx-auto" MaxWidth="500px" Elevation="2">
+        <MudText Typo="Typo.h5" Class="mb-2">Welcome!</MudText>
+        <MudText Class="mb-4">Set up your company to start tracking invoices and expenses.</MudText>
+        <MudTextField @bind-Value="_newCompanyName" Label="Company name" Variant="Variant.Outlined" Class="mb-4"/>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="CreateCompanyAsync"
+                   Disabled="@(string.IsNullOrWhiteSpace(_newCompanyName))">Create company</MudButton>
+    </MudPaper>
+}
+else
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-6">
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h4">Dashboard</MudText>
+            <MudText Typo="Typo.body2" Class="mud-text-secondary">@_company.Name</MudText>
+        </MudStack>
+        <MudSpacer/>
+        <MudButton StartIcon="@Icons.Material.Filled.AutoAwesome" Variant="Variant.Outlined" Color="Color.Primary"
+                   OnClick="GenerateSampleAsync" Disabled="@_seeding">
+            @(_seeding ? "Generating..." : "Generate sample data")
+        </MudButton>
+        <MudButton StartIcon="@Icons.Material.Filled.DeleteSweep" Variant="Variant.Text" Color="Color.Error"
+                   OnClick="ClearSampleAsync" Disabled="@_seeding">Clear all data</MudButton>
+    </MudStack>
+
+    <MudGrid>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.overline" Class="mud-text-secondary">Outstanding</MudText>
+                <MudText Typo="Typo.h5">@FormatMoney(_outstanding)</MudText>
+                <MudText Typo="Typo.caption">@_unpaidCount unpaid invoices</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.overline" Class="mud-text-secondary">Revenue (30d)</MudText>
+                <MudText Typo="Typo.h5">@FormatMoney(_revenue30)</MudText>
+                <MudText Typo="Typo.caption">Paid in last 30 days</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.overline" Class="mud-text-secondary">Expenses (30d)</MudText>
+                <MudText Typo="Typo.h5">@FormatMoney(_expenses30)</MudText>
+                <MudText Typo="Typo.caption">Logged in last 30 days</MudText>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" sm="6" md="3">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.overline" Class="mud-text-secondary">Net (30d)</MudText>
+                <MudText Typo="Typo.h5" Color="@(_revenue30 - _expenses30 >= 0 ? Color.Success : Color.Error)">
+                    @FormatMoney(_revenue30 - _expenses30)
+                </MudText>
+                <MudText Typo="Typo.caption">Revenue minus expenses</MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Revenue (last 6 months)</MudText>
+                <MudChart ChartType="ChartType.Bar" ChartSeries="_revenueSeries" XAxisLabels="_months" Height="280px"/>
+            </MudPaper>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Expenses by category (90d)</MudText>
+                @if (_expenseLabels.Length == 0)
+                {
+                    <MudText>No expenses yet.</MudText>
+                }
+                else
+                {
+                    <MudChart ChartType="ChartType.Donut" InputData="_expenseValues" InputLabels="_expenseLabels" Height="280px"/>
+                }
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Recent invoices</MudText>
+                <MudTable Items="_recentInvoices" Hover="true" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Number</MudTh>
+                        <MudTh>Client</MudTh>
+                        <MudTh>Issued</MudTh>
+                        <MudTh>Due</MudTh>
+                        <MudTh>Status</MudTh>
+                        <MudTh Style="text-align:right">Total</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>
+                            <MudLink Href="@($"/invoices/{context.Id}")">@context.InvoiceNumber</MudLink>
+                        </MudTd>
+                        <MudTd>@context.Client.Name</MudTd>
+                        <MudTd>@context.IssueDate.ToString("yyyy-MM-dd")</MudTd>
+                        <MudTd>@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+                        <MudTd>
+                            <MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Status)">@context.Status</MudChip>
+                        </MudTd>
+                        <MudTd Style="text-align:right">@FormatMoney(context.Total)</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}

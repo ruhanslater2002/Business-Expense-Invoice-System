@@ -1,0 +1,57 @@
+@inherits LayoutComponentBase
+
+<MudThemeProvider IsDarkMode="@_isDark"/>
+<MudPopoverProvider/>
+<MudDialogProvider/>
+<MudSnackbarProvider/>
+
+<AuthorizeView>
+    <Authorized>
+        <MudLayout>
+            <MudAppBar Elevation="1">
+                <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                               OnClick="@(() => _drawerOpen = !_drawerOpen)"/>
+                <MudText Typo="Typo.h6" Class="ml-2">Ledgerly</MudText>
+                <MudSpacer/>
+                <MudTooltip Text="Toggle dark mode">
+                    <MudIconButton Icon="@(_isDark ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                                   Color="Color.Inherit" OnClick="@(() => _isDark = !_isDark)"/>
+                </MudTooltip>
+                <MudMenu Icon="@Icons.Material.Filled.AccountCircle" Color="Color.Inherit" AnchorOrigin="Origin.BottomRight">
+                    <MudText Class="px-4 py-2" Typo="Typo.body2">@context.User.Identity?.Name</MudText>
+                    <MudDivider/>
+                    <MudMenuItem Href="/company">Company settings</MudMenuItem>
+                    <MudMenuItem Href="Account/Manage">Manage account</MudMenuItem>
+                    <form action="Account/Logout" method="post" style="margin:0">
+                        <AntiforgeryToken/>
+                        <input type="hidden" name="ReturnUrl" value="/"/>
+                        <button type="submit" class="mud-menu-item mud-ripple" style="display:flex;width:100%;border:none;background:transparent;padding:6px 16px;text-align:left;cursor:pointer;font:inherit;color:inherit;">Sign out</button>
+                    </form>
+                </MudMenu>
+            </MudAppBar>
+
+            <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1" Variant="DrawerVariant.Mini" OpenMiniOnHover="true">
+                <NavMenu/>
+            </MudDrawer>
+
+            <MudMainContent>
+                <MudContainer MaxWidth="MaxWidth.False" Class="pa-6">
+                    @Body
+                </MudContainer>
+            </MudMainContent>
+        </MudLayout>
+    </Authorized>
+    <NotAuthorized>
+        <MudLayout>
+            <MudMainContent>
+                @Body
+            </MudMainContent>
+        </MudLayout>
+    </NotAuthorized>
+</AuthorizeView>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

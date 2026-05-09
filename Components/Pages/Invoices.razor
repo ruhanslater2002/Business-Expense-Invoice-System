@@ -1,0 +1,57 @@
+@page "/invoices"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Invoices</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h4">Invoices</MudText>
+    <MudSpacer/>
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Filled" Color="Color.Primary"
+               Href="/invoices/new" Disabled="@(_companyId is null)">New invoice</MudButton>
+</MudStack>
+
+@if (_companyId is null)
+{
+    <MudAlert Severity="Severity.Info">Create your company on the dashboard first.</MudAlert>
+}
+else
+{
+    <MudGrid Class="mb-3">
+        <MudItem xs="12" md="6">
+            <MudTextField @bind-Value="_search" Placeholder="Search number or client..." Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true"/>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudSelect T="InvoiceStatus?" Label="Status" @bind-Value="_statusFilter" Clearable="true">
+                <MudSelectItem T="InvoiceStatus?" Value="@((InvoiceStatus?)null)">All</MudSelectItem>
+                @foreach (var s in Enum.GetValues<InvoiceStatus>())
+                {
+                    <MudSelectItem T="InvoiceStatus?" Value="@((InvoiceStatus?)s)">@s</MudSelectItem>
+                }
+            </MudSelect>
+        </MudItem>
+    </MudGrid>
+
+    <MudTable Items="Filtered" Hover="true" Loading="_loading" SortLabel="Sort">
+        <HeaderContent>
+            <MudTh>Number</MudTh>
+            <MudTh>Client</MudTh>
+            <MudTh>Issued</MudTh>
+            <MudTh>Due</MudTh>
+            <MudTh>Status</MudTh>
+            <MudTh Style="text-align:right">Total</MudTh>
+            <MudTh Style="text-align:right">Balance</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd><MudLink Href="@($"/invoices/{context.Id}")">@context.InvoiceNumber</MudLink></MudTd>
+            <MudTd>@context.Client.Name</MudTd>
+            <MudTd>@context.IssueDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd>@context.DueDate.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd><MudChip T="string" Size="Size.Small" Color="@StatusColor(context.Status)">@context.Status</MudChip></MudTd>
+            <MudTd Style="text-align:right">@FormatMoney(context.Total, context.Currency)</MudTd>
+            <MudTd Style="text-align:right">@FormatMoney(context.Balance, context.Currency)</MudTd>
+        </RowTemplate>
+        <NoRecordsContent>No invoices yet. Create your first one!</NoRecordsContent>
+        <PagerContent><MudTablePager/></PagerContent>
+    </MudTable>
+}

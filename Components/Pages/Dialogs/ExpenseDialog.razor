@@ -1,0 +1,41 @@
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12" sm="6">
+                <MudDatePicker @bind-Date="_spentOn" Label="Date"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudSelect T="int?" Label="Category" @bind-Value="Expense.CategoryId" Clearable="true">
+                    <MudSelectItem T="int?" Value="@((int?)null)">— None —</MudSelectItem>
+                    @foreach (var c in Categories)
+                    {
+                        <MudSelectItem T="int?" Value="@((int?)c.Id)">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="Expense.Description" Label="Description" Required="true"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="Expense.Vendor" Label="Vendor"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="Expense.Currency" Label="Currency"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="decimal" @bind-Value="Expense.Amount" Label="Amount (excl. tax)" Format="0.00"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="decimal" @bind-Value="Expense.TaxRate" Label="Tax %"/>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="Expense.Notes" Label="Notes" Lines="2"/>
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => MudDialog.Cancel())">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync"
+                   Disabled="@(string.IsNullOrWhiteSpace(Expense.Description))">Save</MudButton>
+    </DialogActions>
+</MudDialog>

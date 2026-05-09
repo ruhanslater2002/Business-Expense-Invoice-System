@@ -1,0 +1,34 @@
+@page "/payments"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Payments</PageTitle>
+
+<MudText Typo="Typo.h4" Class="mb-4">Payments</MudText>
+
+@if (_companyId is null)
+{
+    <MudAlert Severity="Severity.Info">Create your company on the dashboard first.</MudAlert>
+}
+else
+{
+    <MudTable Items="_payments" Hover="true" Loading="_loading">
+        <HeaderContent>
+            <MudTh>Date</MudTh>
+            <MudTh>Invoice</MudTh>
+            <MudTh>Client</MudTh>
+            <MudTh>Method</MudTh>
+            <MudTh>Reference</MudTh>
+            <MudTh Style="text-align:right">Amount</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.PaidOn.ToString("yyyy-MM-dd")</MudTd>
+            <MudTd><MudLink Href="@($"/invoices/{context.InvoiceId}")">@context.Invoice.InvoiceNumber</MudLink></MudTd>
+            <MudTd>@context.Invoice.Client.Name</MudTd>
+            <MudTd>@context.Method</MudTd>
+            <MudTd>@context.Reference</MudTd>
+            <MudTd Style="text-align:right">@context.Invoice.Currency @context.Amount.ToString("N2")</MudTd>
+        </RowTemplate>
+        <NoRecordsContent>No payments yet.</NoRecordsContent>
+        <PagerContent><MudTablePager/></PagerContent>
+    </MudTable>
+}

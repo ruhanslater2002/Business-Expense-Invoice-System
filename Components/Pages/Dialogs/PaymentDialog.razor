@@ -1,0 +1,30 @@
+<MudDialog>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12" sm="6">
+                <MudDatePicker @bind-Date="_paidOn" Label="Date"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudNumericField T="decimal" @bind-Value="Payment.Amount" Label="Amount" Format="0.00"/>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudSelect T="PaymentMethod" Label="Method" @bind-Value="Payment.Method">
+                    @foreach (var m in Enum.GetValues<PaymentMethod>())
+                    {
+                        <MudSelectItem T="PaymentMethod" Value="m">@m</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="6">
+                <MudTextField @bind-Value="Payment.Reference" Label="Reference"/>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="Payment.Notes" Label="Notes" Lines="2"/>
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => MudDialog.Cancel())">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync">Save</MudButton>
+    </DialogActions>
+</MudDialog>

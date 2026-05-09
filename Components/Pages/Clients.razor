@@ -1,0 +1,44 @@
+@page "/clients"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Clients</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+    <MudText Typo="Typo.h4">Clients</MudText>
+    <MudSpacer/>
+    <MudButton StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Filled" Color="Color.Primary"
+               OnClick="OpenCreateAsync" Disabled="@(_companyId is null)">New client</MudButton>
+</MudStack>
+
+@if (_companyId is null)
+{
+    <MudAlert Severity="Severity.Info">Create your company on the dashboard first.</MudAlert>
+}
+else
+{
+    <MudTextField @bind-Value="_search" Placeholder="Search clients..." Adornment="Adornment.Start"
+                  AdornmentIcon="@Icons.Material.Filled.Search" Immediate="true" Class="mb-3"/>
+
+    <MudTable Items="Filtered" Hover="true" Loading="_loading">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Contact</MudTh>
+            <MudTh>Email</MudTh>
+            <MudTh>Phone</MudTh>
+            <MudTh>City</MudTh>
+            <MudTh Style="width:110px"></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd>@context.Name</MudTd>
+            <MudTd>@context.ContactName</MudTd>
+            <MudTd>@context.Email</MudTd>
+            <MudTd>@context.Phone</MudTd>
+            <MudTd>@context.City</MudTd>
+            <MudTd>
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => OpenEditAsync(context))"/>
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => DeleteAsync(context))"/>
+            </MudTd>
+        </RowTemplate>
+        <NoRecordsContent>No clients yet.</NoRecordsContent>
+    </MudTable>
+}

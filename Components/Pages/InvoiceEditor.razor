@@ -1,0 +1,109 @@
+@page "/invoices/new"
+@page "/invoices/{Id:int}/edit"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>@(Id is null ? "New invoice" : $"Invoice {_invoice.InvoiceNumber}")</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary"/>
+}
+else if (_company is null)
+{
+    <MudAlert Severity="Severity.Info">Create your company on the dashboard first.</MudAlert>
+}
+else
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" OnClick="@(() => Nav.NavigateTo("/invoices"))"/>
+        <MudText Typo="Typo.h4">@(Id is null ? "New invoice" : $"Edit {_invoice.InvoiceNumber}")</MudText>
+    </MudStack>
+
+    <MudPaper Class="pa-4 mb-4" Elevation="2">
+        <MudGrid>
+            <MudItem xs="12" md="4">
+                <MudSelect T="int" Label="Client" @bind-Value="_invoice.ClientId" Required="true">
+                    @foreach (var c in _clients)
+                    {
+                        <MudSelectItem T="int" Value="c.Id">@c.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="_invoice.InvoiceNumber" Label="Number" Required="true"/>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudDatePicker @bind-Date="_issueDate" Label="Issue date"/>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudDatePicker @bind-Date="_dueDate" Label="Due date"/>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudSelect T="InvoiceStatus" Label="Status" @bind-Value="_invoice.Status">
+                    @foreach (var s in Enum.GetValues<InvoiceStatus>())
+                    {
+                        <MudSelectItem T="InvoiceStatus" Value="s">@s</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" md="2">
+                <MudTextField @bind-Value="_invoice.Currency" Label="Currency"/>
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="_invoice.Notes" Label="Notes" Lines="2"/>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Class="pa-4 mb-4" Elevation="2">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-2">
+            <MudText Typo="Typo.h6">Line items</MudText>
+            <MudSpacer/>
+            <MudButton StartIcon="@Icons.Material.Filled.Add" OnClick="AddItem">Add line</MudButton>
+        </MudStack>
+
+        <MudTable Items="_invoice.Items" Dense="true" Hover="false">
+            <HeaderContent>
+                <MudTh>Description</MudTh>
+                <MudTh Style="width:110px;text-align:right">Qty</MudTh>
+                <MudTh Style="width:140px;text-align:right">Unit price</MudTh>
+                <MudTh Style="width:110px;text-align:right">Tax %</MudTh>
+                <MudTh Style="width:140px;text-align:right">Total</MudTh>
+                <MudTh Style="width:50px"></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd><MudTextField @bind-Value="context.Description" Variant="Variant.Outlined" Margin="Margin.Dense"/></MudTd>
+                <MudTd Style="text-align:right">
+                    <MudNumericField T="decimal" @bind-Value="context.Quantity" Variant="Variant.Outlined" Margin="Margin.Dense"/>
+                </MudTd>
+                <MudTd Style="text-align:right">
+                    <MudNumericField T="decimal" @bind-Value="context.UnitPrice" Variant="Variant.Outlined" Margin="Margin.Dense" Format="0.00"/>
+                </MudTd>
+                <MudTd Style="text-align:right">
+                    <MudNumericField T="decimal" @bind-Value="context.TaxRate" Variant="Variant.Outlined" Margin="Margin.Dense"/>
+                </MudTd>
+                <MudTd Style="text-align:right">@context.LineTotal.ToString("N2")</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                   OnClick="@(() => _invoice.Items.Remove(context))"/>
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+
+        <MudStack Row="true" Class="mt-4" AlignItems="AlignItems.End">
+            <MudSpacer/>
+            <MudPaper Class="pa-3" Elevation="0" Style="min-width:280px">
+                <MudStack Row="true"><MudText>Subtotal</MudText><MudSpacer/><MudText>@_invoice.Subtotal.ToString("N2")</MudText></MudStack>
+                <MudStack Row="true"><MudText>Tax</MudText><MudSpacer/><MudText>@_invoice.TaxTotal.ToString("N2")</MudText></MudStack>
+                <MudDivider Class="my-1"/>
+                <MudStack Row="true"><MudText Typo="Typo.subtitle1"><b>Total</b></MudText><MudSpacer/>
+                    <MudText Typo="Typo.subtitle1"><b>@_invoice.Currency @_invoice.Total.ToString("N2")</b></MudText></MudStack>
+            </MudPaper>
+        </MudStack>
+    </MudPaper>
+
+    <MudStack Row="true" Justify="Justify.FlexEnd">
+        <MudButton OnClick="@(() => Nav.NavigateTo("/invoices"))">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="SaveAsync">Save</MudButton>
+    </MudStack>
+}

@@ -1,0 +1,69 @@
+@page "/company"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Company</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true"/>
+}
+else if (_company is null)
+{
+    <MudAlert Severity="Severity.Info">Create your company on the dashboard first.</MudAlert>
+}
+else
+{
+    <MudText Typo="Typo.h4" Class="mb-4">Company settings</MudText>
+
+    <MudTabs Outlined="true" Position="Position.Top" Rounded="true" Border="true">
+        <MudTabPanel Text="Profile" Icon="@Icons.Material.Filled.Business">
+            <MudPaper Class="pa-4 mt-4" Elevation="0">
+                <MudGrid>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="_company.Name" Label="Company name"/></MudItem>
+                    <MudItem xs="12" sm="3"><MudTextField @bind-Value="_company.Currency" Label="Currency"/></MudItem>
+                    <MudItem xs="12" sm="3">
+                        <MudNumericField T="decimal" @bind-Value="_company.DefaultVatRate" Label="Default VAT %"/>
+                    </MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="_company.Email" Label="Email"/></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="_company.Phone" Label="Phone"/></MudItem>
+                    <MudItem xs="12"><MudTextField @bind-Value="_company.AddressLine1" Label="Address line 1"/></MudItem>
+                    <MudItem xs="12"><MudTextField @bind-Value="_company.AddressLine2" Label="Address line 2"/></MudItem>
+                    <MudItem xs="12" sm="4"><MudTextField @bind-Value="_company.City" Label="City"/></MudItem>
+                    <MudItem xs="12" sm="4"><MudTextField @bind-Value="_company.PostalCode" Label="Postal code"/></MudItem>
+                    <MudItem xs="12" sm="4"><MudTextField @bind-Value="_company.Country" Label="Country"/></MudItem>
+                    <MudItem xs="12" sm="6"><MudTextField @bind-Value="_company.VatNumber" Label="VAT number"/></MudItem>
+                    <MudItem xs="12" sm="3"><MudTextField @bind-Value="_company.InvoicePrefix" Label="Invoice prefix"/></MudItem>
+                    <MudItem xs="12" sm="3">
+                        <MudNumericField T="int" @bind-Value="_company.NextInvoiceNumber" Label="Next # "/>
+                    </MudItem>
+                </MudGrid>
+                <MudButton Class="mt-4" Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync">Save</MudButton>
+            </MudPaper>
+        </MudTabPanel>
+
+        <MudTabPanel Text="Members" Icon="@Icons.Material.Filled.People">
+            <MudPaper Class="pa-4 mt-4" Elevation="0">
+                <MudText Typo="Typo.body2" Class="mb-3">Add an existing user to your company by email.</MudText>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+                    <MudTextField @bind-Value="_inviteEmail" Label="User email" Class="flex-grow-1"/>
+                    <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="AddMemberAsync">Add</MudButton>
+                </MudStack>
+                <MudTable Items="_members" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Email</MudTh>
+                        <MudTh>Display name</MudTh>
+                        <MudTh Style="width:80px"></MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Email</MudTd>
+                        <MudTd>@context.DisplayName</MudTd>
+                        <MudTd>
+                            <MudIconButton Icon="@Icons.Material.Filled.PersonRemove" Size="Size.Small" Color="Color.Error"
+                                           OnClick="@(() => RemoveMemberAsync(context))"/>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudPaper>
+        </MudTabPanel>
+    </MudTabs>
+}

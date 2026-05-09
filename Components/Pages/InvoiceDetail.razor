@@ -1,0 +1,117 @@
+@page "/invoices/{Id:int}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+
+<PageTitle>Invoice</PageTitle>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary"/>
+}
+else if (_invoice is null)
+{
+    <MudAlert Severity="Severity.Error">Invoice not found.</MudAlert>
+}
+else
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-4">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" OnClick="@(() => Nav.NavigateTo("/invoices"))"/>
+        <MudText Typo="Typo.h4">Invoice @_invoice.InvoiceNumber</MudText>
+        <MudChip T="string" Class="ml-2" Color="@StatusColor(_invoice.Status)">@_invoice.Status</MudChip>
+        <MudSpacer/>
+        <MudButton StartIcon="@Icons.Material.Filled.Download" Href="@($"/api/invoices/{_invoice.Id}/pdf")" Target="_blank">PDF</MudButton>
+        <MudButton StartIcon="@Icons.Material.Filled.Payments" Variant="Variant.Outlined" Color="Color.Success"
+                   OnClick="OpenPaymentAsync" Disabled="@(_invoice.Balance <= 0)">Record payment</MudButton>
+        <MudButton StartIcon="@Icons.Material.Filled.Edit" Variant="Variant.Filled" Color="Color.Primary"
+                   Href="@($"/invoices/{_invoice.Id}/edit")">Edit</MudButton>
+    </MudStack>
+
+    <MudGrid>
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-4 mb-4" Elevation="2">
+                <MudGrid>
+                    <MudItem xs="12" sm="6">
+                        <MudText Typo="Typo.overline">Bill to</MudText>
+                        <MudText Typo="Typo.subtitle1"><b>@_invoice.Client.Name</b></MudText>
+                        @if (!string.IsNullOrWhiteSpace(_invoice.Client.AddressLine1))
+                        { <MudText Typo="Typo.body2">@_invoice.Client.AddressLine1</MudText> }
+                        @if (!string.IsNullOrWhiteSpace(_invoice.Client.City))
+                        { <MudText Typo="Typo.body2">@_invoice.Client.City @_invoice.Client.PostalCode</MudText> }
+                        @if (!string.IsNullOrWhiteSpace(_invoice.Client.Email))
+                        { <MudText Typo="Typo.body2">@_invoice.Client.Email</MudText> }
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudText Typo="Typo.overline">Dates</MudText>
+                        <MudText Typo="Typo.body2">Issued: @_invoice.IssueDate.ToString("yyyy-MM-dd")</MudText>
+                        <MudText Typo="Typo.body2">Due: @_invoice.DueDate.ToString("yyyy-MM-dd")</MudText>
+                    </MudItem>
+                </MudGrid>
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mb-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Items</MudText>
+                <MudTable Items="_invoice.Items" Dense="true">
+                    <HeaderContent>
+                        <MudTh>Description</MudTh>
+                        <MudTh Style="text-align:right">Qty</MudTh>
+                        <MudTh Style="text-align:right">Unit</MudTh>
+                        <MudTh Style="text-align:right">Tax %</MudTh>
+                        <MudTh Style="text-align:right">Total</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd>@context.Description</MudTd>
+                        <MudTd Style="text-align:right">@context.Quantity.ToString("0.##")</MudTd>
+                        <MudTd Style="text-align:right">@context.UnitPrice.ToString("0.00")</MudTd>
+                        <MudTd Style="text-align:right">@context.TaxRate.ToString("0.##")</MudTd>
+                        <MudTd Style="text-align:right">@context.LineTotal.ToString("0.00")</MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudPaper>
+
+            @if (!string.IsNullOrWhiteSpace(_invoice.Notes))
+            {
+                <MudPaper Class="pa-4 mb-4" Elevation="2">
+                    <MudText Typo="Typo.h6" Class="mb-1">Notes</MudText>
+                    <MudText>@_invoice.Notes</MudText>
+                </MudPaper>
+            }
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4 mb-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Summary</MudText>
+                <MudStack Row="true"><MudText>Subtotal</MudText><MudSpacer/><MudText>@FormatMoney(_invoice.Subtotal)</MudText></MudStack>
+                <MudStack Row="true"><MudText>Tax</MudText><MudSpacer/><MudText>@FormatMoney(_invoice.TaxTotal)</MudText></MudStack>
+                <MudDivider Class="my-1"/>
+                <MudStack Row="true"><MudText><b>Total</b></MudText><MudSpacer/><MudText><b>@FormatMoney(_invoice.Total)</b></MudText></MudStack>
+                <MudStack Row="true"><MudText>Paid</MudText><MudSpacer/><MudText>@FormatMoney(_invoice.AmountPaid)</MudText></MudStack>
+                <MudStack Row="true"><MudText Color="Color.Primary"><b>Balance</b></MudText><MudSpacer/>
+                    <MudText Color="Color.Primary"><b>@FormatMoney(_invoice.Balance)</b></MudText></MudStack>
+            </MudPaper>
+
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudText Typo="Typo.h6" Class="mb-2">Payments</MudText>
+                @if (_invoice.Payments.Count == 0)
+                {
+                    <MudText Typo="Typo.body2">No payments yet.</MudText>
+                }
+                else
+                {
+                    <MudList T="Payment" Dense="true">
+                        @foreach (var p in _invoice.Payments.OrderByDescending(p => p.PaidOn))
+                        {
+                            <MudListItem T="Payment">
+                                <MudStack Row="true" AlignItems="AlignItems.Center">
+                                    <MudText>@p.PaidOn.ToString("yyyy-MM-dd") · @p.Method</MudText>
+                                    <MudSpacer/>
+                                    <MudText>@FormatMoney(p.Amount)</MudText>
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                                   OnClick="@(() => DeletePaymentAsync(p))"/>
+                                </MudStack>
+                            </MudListItem>
+                        }
+                    </MudList>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
